@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Battery Pack Builder (18650 / 21700) - 3D</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: rgba(255,255,255,0.06);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.65);
+      --accent: #7c3aed;
+      --accent2: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.14);
+      --shadow: 0 20px 60px rgba(0,0,0,0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1000px 700px at 20% 10%, rgba(124,58,237,0.25), transparent 60%),
+                  radial-gradient(900px 650px at 80% 20%, rgba(34,197,94,0.18), transparent 60%),
+                  radial-gradient(700px 600px at 50% 100%, rgba(59,130,246,0.12), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    header .title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      font-weight: 800;
+    }
+
+    header .tag {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    header .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .layout {
+      height: calc(100vh - 56px);
+      display: grid;
+      grid-template-columns: 360px 1fr;
+    }
+
+    aside {
+      padding: 14px;
+      border-right: 1px solid var(--border);
+      background: rgba(0,0,0,0.20);
+      overflow: auto;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.78);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 6px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(124,58,237,0.65);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.22);
+    }
+
+    .btnRow {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      flex: 1;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 10px 10px;
+      border-radius: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(255,255,255,0.10);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, rgba(124,58,237,0.85), rgba(59,130,246,0.75));
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    button.primary:hover {
+      background: linear-gradient(135deg, rgba(124,58,237,0.95), rgba(59,130,246,0.85));
+    }
+
+    button.good {
+      background: linear-gradient(135deg, rgba(34,197,94,0.75), rgba(16,185,129,0.70));
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, rgba(239,68,68,0.75), rgba(244,63,94,0.65));
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .stat .k {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat .v {
+      font-size: 14px;
+      font-weight: 850;
+      letter-spacing: 0.2px;
+    }
+
+    .warn {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(239,68,68,0.35);
+      background: rgba(239,68,68,0.12);
+      color: rgba(255,255,255,0.90);
+      font-size: 12px;
+      display: none;
+    }
+
+    .hint {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(34,197,94,0.30);
+      background: rgba(34,197,94,0.10);
+      color: rgba(255,255,255,0.90);
+      font-size: 12px;
+    }
+
+    main {
+      position: relative;
+      overflow: hidden;
+    }
+
+    #viewport {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .overlay .box {
+      pointer-events: none;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.78);
+      max-width: 520px;
+    }
+
+    .footerNote {
+      margin-top: 8px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.35;
+    }
+
+    .small {
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.35;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      font-size: 12px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .pill b {
+      color: rgba(255,255,255,0.92);
+    }
+
+    .topPills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.10);
+      margin: 10px 0;
+    }
+
+    .checkRow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      margin-top: 8px;
+    }
+
+    .checkRow input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (max-width: 980px) {
+      body { overflow: auto; }
+      .layout { grid-template-columns: 1fr; height: auto; }
+      main { height: 70vh; }
+    }
+
+    .loadFail {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(239,68,68,0.35);
+      background: rgba(239,68,68,0.12);
+      color: rgba(255,255,255,0.90);
+      font-size: 12px;
+      display: none;
+    }
+
+    .loadFail code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.92);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>Battery Pack Builder</h1>
+      <span class="tag">18650 / 21700 • 3D Preview</span>
+    </div>
+    <div class="right">
+      <span>Mouse: rotate • Wheel: zoom • Right drag: pan</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="card">
+        <h2>Cell & Pack Setup</h2>
+
+        <div class="row">
+          <div>
+            <label>Pack Mode</label>
+            <select id="packMode">
+              <option value="single">Single Block</option>
+              <option value="split">Split Pack (2 Blocks)</option>
+            </select>
+          </div>
+          <div>
+            <label>Block Gap (mm)</label>
+            <input id="blockGap" type="number" value="8" min="0" step="0.5" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Cell Type</label>
+            <select id="cellType">
+              <option value="18650">18650 (18x65mm)</option>
+              <option value="21700">21700 (21x70mm)</option>
+            </select>
+          </div>
+          <div>
+            <label>Layout Style</label>
+            <select id="layoutStyle">
+              <option value="grid">Grid (Brick)</option>
+              <option value="honey">Honeycomb (Staggered)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Series (S)</label>
+            <input id="series" type="number" value="20" min="1" step="1" />
+          </div>
+          <div>
+            <label>Parallel (P)</label>
+            <input id="parallel" type="number" value="8" min="1" step="1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Cell Capacity (Ah)</label>
+            <input id="cellAh" type="number" value="5" min="0.5" step="0.1" />
+          </div>
+          <div>
+            <label>Cell Nominal (V)</label>
+            <input id="cellNomV" type="number" value="3.6" min="3.0" step="0.1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Cell Full (V)</label>
+            <input id="cellFullV" type="number" value="4.2" min="4.0" step="0.01" />
+          </div>
+          <div>
+            <label>Cell Height (mm)</label>
+            <input id="cellHeight" type="number" value="70" min="60" step="0.5" />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div>
+            <label>Cells per Row</label>
+            <input id="cellsPerRow" type="number" value="20" min="1" step="1" />
+          </div>
+          <div>
+            <label>Gap (mm)</label>
+            <input id="gap" type="number" value="1.5" min="0" step="0.1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Padding (mm)</label>
+            <input id="padding" type="number" value="2" min="0" step="0.5" />
+          </div>
+          <div>
+            <label>Wrap Thickness (mm)</label>
+            <input id="wrap" type="number" value="1.2" min="0" step="0.1" />
+          </div>
+        </div>
+
+        <div class="checkRow">
+          <div>
+            <div style="font-weight: 750; font-size: 12px;">Show Bounding Box</div>
+            <div class="small">Shows overall pack size (L×W×H).</div>
+          </div>
+          <input id="showBox" type="checkbox" checked />
+        </div>
+
+        <div class="checkRow">
+          <div>
+            <div style="font-weight: 750; font-size: 12px;">Show Polarity Markers</div>
+            <div class="small">Shows + (red) and − (blue) on top caps.</div>
+          </div>
+          <input id="showPolarity" type="checkbox" checked />
+        </div>
+
+        <div class="divider"></div>
+
+        <h2 style="margin-top:0;">BMS & Enclosure</h2>
+
+        <div class="row">
+          <div>
+            <label>BMS Length (mm)</label>
+            <input id="bmsL" type="number" value="90" min="0" step="1" />
+          </div>
+          <div>
+            <label>BMS Width (mm)</label>
+            <input id="bmsW" type="number" value="55" min="0" step="1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>BMS Height (mm)</label>
+            <input id="bmsH" type="number" value="12" min="0" step="0.5" />
+          </div>
+          <div>
+            <label>BMS Position</label>
+            <select id="bmsPos">
+              <option value="top">Top of Pack</option>
+              <option value="side">Side of Pack</option>
+              <option value="none">No BMS</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div>
+            <label>Enclosure Type</label>
+            <select id="enclosureType">
+              <option value="none">None</option>
+              <option value="box">Rectangle / Square Box</option>
+            </select>
+          </div>
+          <div>
+            <label>Wall Thickness (mm)</label>
+            <input id="wallT" type="number" value="2.0" min="0" step="0.2" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Mount Hole Diameter (mm)</label>
+            <input id="holeD" type="number" value="6" min="0" step="0.5" />
+          </div>
+          <div>
+            <label>Mount Hole Offset (mm)</label>
+            <input id="holeOff" type="number" value="12" min="0" step="0.5" />
+          </div>
+        </div>
+
+        <div class="checkRow">
+          <div>
+            <div style="font-weight: 750; font-size: 12px;">Show Nickel Strip Planner</div>
+            <div class="small">Shows simplified nickel layout (visual guide).</div>
+          </div>
+          <input id="showNickel" type="checkbox" checked />
+        </div>
+
+        <div class="btnRow">
+          <button class="primary" id="buildBtn">Build 3D Pack</button>
+          <button class="danger" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="warn" id="warnBox"></div>
+        <div class="loadFail" id="loadFail"></div>
+      </div>
+
+      <div class="card">
+        <h2>Pack Output</h2>
+        <div class="stats">
+          <div class="stat"><div class="k">Total Cells</div><div class="v" id="outCells">-</div></div>
+          <div class="stat"><div class="k">Nominal Voltage</div><div class="v" id="outNomV">-</div></div>
+          <div class="stat"><div class="k">Full Voltage</div><div class="v" id="outFullV">-</div></div>
+          <div class="stat"><div class="k">Capacity (Ah)</div><div class="v" id="outAh">-</div></div>
+          <div class="stat"><div class="k">Energy (Wh)</div><div class="v" id="outWh">-</div></div>
+          <div class="stat"><div class="k">Pack Size (mm)</div><div class="v" id="outDim">-</div></div>
+        </div>
+
+        <div class="topPills">
+          <span class="pill"><b>48V</b> ≈ 13S</span>
+          <span class="pill"><b>60V</b> ≈ 16S</span>
+          <span class="pill"><b>72V</b> ≈ 20S</span>
+          <span class="pill"><b>84V</b> ≈ 23S</span>
+        </div>
+
+        <div class="hint">
+          <div><strong>Tip:</strong> If you want a clean shape, set <span class="mono">Cells per Row = Series (S)</span>.</div>
+          <div class="footerNote">
+            Example: 20S8P = 160 cells. Set Cells/Row = 20 → 8 rows.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Export</h2>
+        <div class="small">Exports: JSON, Screenshot, SVG spacer template (2D). DXF can be added next.</div>
+        <div class="btnRow">
+          <button class="good" id="exportJson">Export JSON</button>
+          <button id="screenshot">Screenshot PNG</button>
+        </div>
+        <div class="btnRow">
+          <button class="primary" id="exportSvg">Export Spacer SVG</button>
+          <button id="exportDxf" disabled title="Coming soon">Export DXF (Soon)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Roadmap (Next Up)</h2>
+        <div class="small">
+          • DXF export (laser cut spacer template)<br/>
+          • True series/parallel nickel strip routing planner<br/>
+          • Split packs: L-shape / U-shape layouts<br/>
+          • Add connector bridge and XT90 placement<br/>
+          • More enclosure types for kids scooters
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <canvas id="viewport"></canvas>
+
+      <div class="overlay">
+        <div class="box">
+          <div><strong>3D View:</strong> Cells are shown as cylinders. Adjust gap/padding/wrap to match real build.</div>
+          <div class="footerNote">This is a geometry planner (not electrical safety validation). Always fuse/test packs.</div>
+        </div>
+        <div class="box" style="text-align:right;">
+          <div><strong>Quick Presets:</strong></div>
+          <div class="footerNote">
+            13S = 54.6V full • 16S = 67.2V • 20S = 84.0V • 23S = 96.6V
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!--
+    IMPORTANT:
+    Run with a local server (recommended) instead of file://
+
+    Example:
+      python -m http.server 8000
+      open http://localhost:8000
+  -->
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const $ = (id) => document.getElementById(id);
+
+    const canvas = $('viewport');
+    const scene = new THREE.Scene();
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 5000);
+    camera.position.set(180, 180, 240);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.screenSpacePanning = true;
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+    const dir1 = new THREE.DirectionalLight(0xffffff, 1.2);
+    dir1.position.set(200, 250, 120);
+    scene.add(dir1);
+
+    const dir2 = new THREE.DirectionalLight(0xffffff, 0.8);
+    dir2.position.set(-220, 200, -140);
+    scene.add(dir2);
+
+    // Ground grid
+    const grid = new THREE.GridHelper(800, 40, 0x666666, 0x333333);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.28;
+    scene.add(grid);
+
+    // Pack groups
+    let packGroup = new THREE.Group();
+    scene.add(packGroup);
+
+    let boxHelper = null;
+
+    function resize() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    window.addEventListener('resize', resize);
+
+    function fmt(n, d = 1) {
+      return Number(n).toFixed(d);
+    }
+
+    function warn(msg) {
+      const w = $('warnBox');
+      if (!msg) {
+        w.style.display = 'none';
+        w.textContent = '';
+        return;
+      }
+      w.style.display = 'block';
+      w.textContent = msg;
+    }
+
+    function clearPack() {
+      scene.remove(packGroup);
+      packGroup.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+      packGroup = new THREE.Group();
+      scene.add(packGroup);
+
+      if (boxHelper) {
+        scene.remove(boxHelper);
+        boxHelper = null;
+      }
+    }
+
+    function computePack() {
+      const cellType = $('cellType').value;
+      const layoutStyle = $('layoutStyle').value;
+
+      const packMode = $('packMode').value;
+      const blockGap = Math.max(0, parseFloat($('blockGap').value || '8'));
+
+      const S = Math.max(1, parseInt($('series').value || '1', 10));
+      const P = Math.max(1, parseInt($('parallel').value || '1', 10));
+
+      const cellAh = Math.max(0.1, parseFloat($('cellAh').value || '5'));
+      const cellNomV = Math.max(2.5, parseFloat($('cellNomV').value || '3.6'));
+      const cellFullV = Math.max(3.5, parseFloat($('cellFullV').value || '4.2'));
+
+      const gap = Math.max(0, parseFloat($('gap').value || '1.5'));
+      const padding = Math.max(0, parseFloat($('padding').value || '2'));
+      const wrap = Math.max(0, parseFloat($('wrap').value || '1.2'));
+
+      const cellsPerRow = Math.max(1, parseInt($('cellsPerRow').value || `${S}`, 10));
+
+      const bmsL = Math.max(0, parseFloat($('bmsL').value || '90'));
+      const bmsW = Math.max(0, parseFloat($('bmsW').value || '55'));
+      const bmsH = Math.max(0, parseFloat($('bmsH').value || '12'));
+      const bmsPos = $('bmsPos').value;
+
+      const enclosureType = $('enclosureType').value;
+      const wallT = Math.max(0, parseFloat($('wallT').value || '2.0'));
+      const holeD = Math.max(0, parseFloat($('holeD').value || '6'));
+      const holeOff = Math.max(0, parseFloat($('holeOff').value || '12'));
+
+      let diameter = 18;
+      let height = 65;
+
+      if (cellType === '21700') {
+        diameter = 21;
+        height = 70;
+      }
+
+      height = Math.max(40, parseFloat($('cellHeight').value || height));
+
+      const totalCells = S * P;
+      const packAh = P * cellAh;
+      const packNomV = S * cellNomV;
+      const packFullV = S * cellFullV;
+      const packWh = packNomV * packAh;
+
+      const rowsTotal = Math.ceil(totalCells / cellsPerRow);
+      const cols = cellsPerRow;
+
+      const pitchX = diameter + gap;
+      const pitchZ = diameter + gap;
+
+      const honeyShift = (layoutStyle === 'honey') ? (pitchX * 0.5) : 0;
+
+      const rowsA = (packMode === 'split') ? Math.ceil(rowsTotal / 2) : rowsTotal;
+      const rowsB = (packMode === 'split') ? (rowsTotal - rowsA) : 0;
+
+      let lengthBlock = (cols * pitchX) - gap;
+      let widthBlockA = (rowsA * pitchZ) - gap;
+      let widthBlockB = (rowsB * pitchZ) - gap;
+
+      if (layoutStyle === 'honey') {
+        lengthBlock += honeyShift;
+      }
+
+      let length = lengthBlock;
+      let width = widthBlockA;
+
+      if (packMode === 'split' && rowsB > 0) {
+        width = widthBlockA + blockGap + widthBlockB;
+      }
+
+      length += (padding * 2) + (wrap * 2);
+      width += (padding * 2) + (wrap * 2);
+
+      const overallH = height + (wrap * 2);
+
+      const enclosureExtra = (enclosureType === 'box') ? (wallT * 2) : 0;
+      const enclosureL = length + enclosureExtra;
+      const enclosureW = width + enclosureExtra;
+      const enclosureH = overallH + ((enclosureType === 'box') ? wallT : 0);
+
+      return {
+        cellType,
+        layoutStyle,
+        packMode,
+        blockGap,
+        S,
+        P,
+        totalCells,
+        cellAh,
+        cellNomV,
+        cellFullV,
+        packAh,
+        packNomV,
+        packFullV,
+        packWh,
+        diameter,
+        height,
+        gap,
+        padding,
+        wrap,
+        cellsPerRow,
+        rowsTotal,
+        rowsA,
+        rowsB,
+        cols,
+        pitchX,
+        pitchZ,
+        length,
+        width,
+        overallH,
+        enclosureType,
+        wallT,
+        holeD,
+        holeOff,
+        enclosureL,
+        enclosureW,
+        enclosureH,
+        bmsL,
+        bmsW,
+        bmsH,
+        bmsPos
+      };
+    }
+
+    function updateOutputs(data) {
+      $('outCells').textContent = data.totalCells;
+      $('outNomV').textContent = fmt(data.packNomV, 1) + ' V';
+      $('outFullV').textContent = fmt(data.packFullV, 1) + ' V';
+      $('outAh').textContent = fmt(data.packAh, 1) + ' Ah';
+      $('outWh').textContent = fmt(data.packWh, 0) + ' Wh';
+
+      const dim = `${fmt(data.length, 1)} × ${fmt(data.width, 1)} × ${fmt(data.overallH, 1)}`;
+      const enc = (data.enclosureType === 'box')
+        ? `  (Enclosure: ${fmt(data.enclosureL, 1)}×${fmt(data.enclosureW, 1)}×${fmt(data.enclosureH, 1)})`
+        : '';
+
+      $('outDim').textContent = dim + enc;
+
+      if (data.totalCells > 500) {
+        warn('Warning: very large pack. 3D preview may be slow.');
+      } else {
+        warn('');
+      }
+    }
+
+    function addBMS(d, packBBox) {
+      if (d.bmsPos === 'none') return;
+      if (d.bmsL <= 0 || d.bmsW <= 0 || d.bmsH <= 0) return;
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        metalness: 0.15,
+        roughness: 0.65
+      });
+
+      const geom = new THREE.BoxGeometry(d.bmsL, d.bmsH, d.bmsW);
+      const bms = new THREE.Mesh(geom, mat);
+
+      if (d.bmsPos === 'top') {
+        bms.position.set(0, packBBox.max.y + d.bmsH / 2 + 2, 0);
+      } else if (d.bmsPos === 'side') {
+        bms.position.set(packBBox.max.x + d.bmsL / 2 + 2, packBBox.min.y + d.bmsH / 2 + 2, 0);
+      }
+
+      packGroup.add(bms);
+    }
+
+    function addEnclosure(d) {
+      if (d.enclosureType !== 'box') return;
+
+      const geom = new THREE.BoxGeometry(d.enclosureL, d.enclosureH, d.enclosureW);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.18
+      });
+
+      const box = new THREE.Mesh(geom, mat);
+      box.position.set(0, d.enclosureH / 2, 0);
+      scene.add(box);
+    }
+
+    function build3D() {
+      clearPack();
+
+      const d = computePack();
+      updateOutputs(d);
+
+      const showBox = $('showBox').checked;
+      const showPolarity = $('showPolarity').checked;
+      const showNickel = $('showNickel').checked;
+
+      const cellBodyMat = new THREE.MeshStandardMaterial({
+        color: 0x2b2f3a,
+        metalness: 0.55,
+        roughness: 0.35
+      });
+
+      const topCapMat = new THREE.MeshStandardMaterial({
+        color: 0xb9b9c4,
+        metalness: 0.95,
+        roughness: 0.18
+      });
+
+      const posMat = new THREE.MeshStandardMaterial({
+        color: 0xef4444,
+        metalness: 0.2,
+        roughness: 0.4
+      });
+
+      const negMat = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6,
+        metalness: 0.2,
+        roughness: 0.4
+      });
+
+      const nickelMat = new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        metalness: 0.8,
+        roughness: 0.25
+      });
+
+      const r = d.diameter / 2;
+      const h = d.height;
+
+      const bodyGeom = new THREE.CylinderGeometry(r, r, h, 26, 1);
+      const capGeom = new THREE.CylinderGeometry(r * 0.98, r * 0.98, 1.6, 26, 1);
+      const markGeom = new THREE.CylinderGeometry(r * 0.22, r * 0.22, 1.2, 16, 1);
+
+      // Split pack support (simple): block A rows then block B rows after gap.
+      const total = d.totalCells;
+      const cols = d.cols;
+      const rows = d.rowsTotal;
+
+      const baseX = -(d.length / 2) + d.wrap + d.padding + r;
+      const baseZ = -(d.width / 2) + d.wrap + d.padding + r;
+
+      let idx = 0;
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (idx >= total) break;
+
+          const shift = (d.layoutStyle === 'honey' && (row % 2 === 1)) ? (d.pitchX * 0.5) : 0;
+
+          // If split pack, rows after rowsA are moved forward by blockGap
+          const extraZ = (d.packMode === 'split' && row >= d.rowsA) ? d.blockGap : 0;
+
+          const x = baseX + (col * d.pitchX) + shift;
+          const z = baseZ + (row * d.pitchZ) + extraZ;
+
+          const cell = new THREE.Mesh(bodyGeom, cellBodyMat);
+          cell.position.set(x, h / 2, z);
+
+          const cap = new THREE.Mesh(capGeom, topCapMat);
+          cap.position.set(x, h + 0.8, z);
+
+          packGroup.add(cell);
+          packGroup.add(cap);
+
+          if (showPolarity) {
+            const isPos = ((row + col) % 2 === 0);
+            const mark = new THREE.Mesh(markGeom, isPos ? posMat : negMat);
+            mark.position.set(x, h + 1.5, z);
+            packGroup.add(mark);
+          }
+
+          idx++;
+        }
+      }
+
+      // Nickel strip planner (very simple visual): show bars per row.
+      if (showNickel) {
+        const stripT = 0.8;
+        const stripH = 1.2;
+        const stripGeom = new THREE.BoxGeometry(d.length - (d.wrap * 2) - (d.padding * 2), stripH, stripT);
+
+        for (let row = 0; row < rows; row++) {
+          const extraZ = (d.packMode === 'split' && row >= d.rowsA) ? d.blockGap : 0;
+          const z = baseZ + (row * d.pitchZ) + extraZ;
+
+          const strip = new THREE.Mesh(stripGeom, nickelMat);
+          strip.position.set(0, h + 2.4, z);
+          packGroup.add(strip);
+        }
+      }
+
+      // Bounding box
+      if (showBox) {
+        const boxGeom = new THREE.BoxGeometry(d.length, d.overallH, d.width);
+        const boxMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.20
+        });
+        boxHelper = new THREE.Mesh(boxGeom, boxMat);
+        boxHelper.position.set(0, d.overallH / 2, 0);
+        scene.add(boxHelper);
+      }
+
+      // Center pack
+      const bbox = new THREE.Box3().setFromObject(packGroup);
+      const center = new THREE.Vector3();
+      bbox.getCenter(center);
+      packGroup.position.sub(center);
+
+      const bbox2 = new THREE.Box3().setFromObject(packGroup);
+      const minY = bbox2.min.y;
+      packGroup.position.y -= minY;
+
+      const bbox3 = new THREE.Box3().setFromObject(packGroup);
+      addBMS(d, bbox3);
+
+      addEnclosure(d);
+
+      const bboxFinal = new THREE.Box3().setFromObject(packGroup);
+      const size = new THREE.Vector3();
+      bboxFinal.getSize(size);
+      const maxDim = Math.max(size.x, size.y, size.z);
+
+      const dist = maxDim * 1.25;
+      camera.position.set(dist, dist * 0.85, dist);
+      controls.target.set(0, size.y * 0.35, 0);
+      controls.update();
+
+      window.__PACK_DATA__ = d;
+    }
+
+    function resetDefaults() {
+      $('packMode').value = 'single';
+      $('blockGap').value = 8;
+      $('cellType').value = '21700';
+      $('layoutStyle').value = 'grid';
+      $('series').value = 20;
+      $('parallel').value = 8;
+      $('cellAh').value = 5;
+      $('cellNomV').value = 3.6;
+      $('cellFullV').value = 4.2;
+      $('cellHeight').value = 70;
+      $('cellsPerRow').value = 20;
+      $('gap').value = 1.5;
+      $('padding').value = 2;
+      $('wrap').value = 1.2;
+
+      $('bmsL').value = 90;
+      $('bmsW').value = 55;
+      $('bmsH').value = 12;
+      $('bmsPos').value = 'top';
+
+      $('enclosureType').value = 'none';
+      $('wallT').value = 2.0;
+      $('holeD').value = 6;
+      $('holeOff').value = 12;
+
+      $('showBox').checked = true;
+      $('showPolarity').checked = true;
+      $('showNickel').checked = true;
+
+      warn('');
+      build3D();
+    }
+
+    function exportSpacerSVG() {
+      const d = window.__PACK_DATA__ || computePack();
+
+      // spacer holes: circles for each cell
+      // This exports the TOP VIEW template (laser cut / CNC)
+
+      const total = d.totalCells;
+      const cols = d.cols;
+      const rows = d.rowsTotal;
+
+      const r = d.diameter / 2;
+      const baseX = d.wrap + d.padding + r;
+      const baseY = d.wrap + d.padding + r;
+
+      const width = d.length;
+      const height = d.width;
+
+      let circles = '';
+      let idx = 0;
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (idx >= total) break;
+
+          const shift = (d.layoutStyle === 'honey' && (row % 2 === 1)) ? (d.pitchX * 0.5) : 0;
+          const extraY = (d.packMode === 'split' && row >= d.rowsA) ? d.blockGap : 0;
+
+          const cx = baseX + (col * d.pitchX) + shift;
+          const cy = baseY + (row * d.pitchZ) + extraY;
+
+          circles += `<circle cx="${cx.toFixed(3)}" cy="${cy.toFixed(3)}" r="${(r * 0.98).toFixed(3)}" fill="none" stroke="black" stroke-width="0.4" />\n`;
+
+          idx++;
+        }
+      }
+
+      // Outer cut line
+      const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">
+  <rect x="0" y="0" width="${width}" height="${height}" fill="none" stroke="black" stroke-width="0.6" />
+  ${circles}
+</svg>`;
+
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `spacer_${d.S}s${d.P}p_${d.cellType}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    $('buildBtn').addEventListener('click', build3D);
+    $('resetBtn').addEventListener('click', resetDefaults);
+
+    $('exportJson').addEventListener('click', () => {
+      const d = window.__PACK_DATA__ || computePack();
+      const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pack_${d.S}s${d.P}p_${d.cellType}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $('screenshot').addEventListener('click', () => {
+      renderer.render(scene, camera);
+      const dataUrl = renderer.domElement.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'battery_pack.png';
+      a.click();
+    });
+
+    $('exportSvg').addEventListener('click', exportSpacerSVG);
+
+    // Basic built-in tests (run once)
+    function runTests() {
+      const test = (name, fn) => {
+        try {
+          fn();
+          console.log(`✅ ${name}`);
+        } catch (e) {
+          console.error(`❌ ${name}`, e);
+        }
+      };
+
+      test('Compute 20S8P total cells = 160', () => {
+        $('series').value = 20;
+        $('parallel').value = 8;
+        const d = computePack();
+        if (d.totalCells !== 160) throw new Error('Expected 160 cells');
+      });
+
+      test('Compute voltage 20S full = 84.0V (4.2 per cell)', () => {
+        $('series').value = 20;
+        $('cellFullV').value = 4.2;
+        const d = computePack();
+        if (Math.abs(d.packFullV - 84.0) > 0.001) throw new Error('Expected 84.0V full');
+      });
+
+      test('Compute 13S full = 54.6V', () => {
+        $('series').value = 13;
+        $('cellFullV').value = 4.2;
+        const d = computePack();
+        if (Math.abs(d.packFullV - 54.6) > 0.001) throw new Error('Expected 54.6V full');
+      });
+
+      test('Compute Ah for 10P with 5Ah cells = 50Ah', () => {
+        $('parallel').value = 10;
+        $('cellAh').value = 5;
+        const d = computePack();
+        if (Math.abs(d.packAh - 50) > 0.001) throw new Error('Expected 50Ah');
+      });
+
+      test('Split mode divides rows into A and B', () => {
+        $('packMode').value = 'split';
+        $('series').value = 20;
+        $('parallel').value = 8;
+        $('cellsPerRow').value = 20;
+        const d = computePack();
+        if (d.rowsTotal !== 8) throw new Error('Expected 8 total rows');
+        if (d.rowsA !== 4) throw new Error('Expected rowsA = 4');
+        if (d.rowsB !== 4) throw new Error('Expected rowsB = 4');
+      });
+
+      test('Dimensions are positive', () => {
+        const d = computePack();
+        if (d.length <= 0 || d.width <= 0 || d.overallH <= 0) throw new Error('Dimensions must be > 0');
+      });
+
+      // restore
+      $('packMode').value = 'single';
+    }
+
+    function animate() {
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    resize();
+    resetDefaults();
+    runTests();
+    animate();
+  </script>
+</body>
+</html>
